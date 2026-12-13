@@ -2,6 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { TestComponentProps } from '../types';
 import { scoreAim } from '../engine/scoring';
 import { sound } from '../engine/sound';
+import {
+  CROSSHAIR_COLORS,
+  CrosshairColorId,
+  drawTacticalCrosshair,
+  getCrosshairHex,
+  getSavedCrosshairColor,
+  saveCrosshairColor,
+} from '../engine/crosshair';
 import { Crosshair, RotateCcw } from 'lucide-react';
 
 type SubMode = 'combined' | 'flick' | 'tracking';
@@ -33,6 +41,10 @@ export const AimTest: React.FC<TestComponentProps> = ({
   const [subMode, setSubMode] = useState<SubMode>('combined');
   const [phase, setPhase] = useState<Phase>('idle');
   const [timeLeft, setTimeLeft] = useState<number>(20);
+  const [crosshairColor, setCrosshairColor] = useState<CrosshairColorId>(() =>
+    getSavedCrosshairColor()
+  );
+  const crosshairHexRef = useRef<string>(getCrosshairHex(getSavedCrosshairColor()));
   const [liveStats, setLiveStats] = useState({
     hits: 0,
     misses: 0,
@@ -368,6 +380,15 @@ export const AimTest: React.FC<TestComponentProps> = ({
         ctx.globalAlpha = 1;
       }
 
+      // High-visibility custom tactical crosshair
+      drawTacticalCrosshair(
+        ctx,
+        s.cursorX,
+        s.cursorY,
+        crosshairHexRef.current,
+        s.bursts.some((b) => t - b.bornAt < 90)
+      );
+
       rafRef.current = requestAnimationFrame(tick);
     };
 
@@ -483,6 +504,22 @@ export const AimTest: React.FC<TestComponentProps> = ({
               )}
             </>
           )}
+          <div className="crosshair-picker" title="切換準星顏色">
+            <span className="muted" style={{ fontSize: '0.75rem' }}>準星</span>
+            {CROSSHAIR_COLORS.map((c) => (
+              <button
+                key={c.id}
+                className={`ch-dot ${crosshairColor === c.id ? 'active' : ''}`}
+                style={{ background: c.hex }}
+                aria-label={c.label}
+                onClick={() => {
+                  setCrosshairColor(c.id);
+                  crosshairHexRef.current = c.hex;
+                  saveCrosshairColor(c.id);
+                }}
+              />
+            ))}
+          </div>
           {mode === 'practice' && phase !== 'idle' && (
             <button className="btn-ghost btn-sm" onClick={resetTest}>
               <RotateCcw size={14} /> 重置
@@ -497,9 +534,13 @@ export const AimTest: React.FC<TestComponentProps> = ({
       <div className="canvas-stage">
         <canvas
           ref={canvasRef}
-          className="aim-canvas"
+          className={`aim-canvas ${phase !== 'idle' ? 'hide-os-cursor' : ''}`}
           onPointerMove={handlePointerMove}
           onPointerDown={handlePointerDown}
+          onPointerLeave={() => {
+            simRef.current.cursorX = -999;
+            simRef.current.cursorY = -999;
+          }}
         />
 
         {phase === 'idle' && (

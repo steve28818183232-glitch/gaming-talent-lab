@@ -37,6 +37,7 @@ import { CognitionTest } from './tests/CognitionTest';
 import { QuestionnaireModal } from './components/QuestionnaireModal';
 import { ResultSummary } from './components/ResultSummary';
 import { RecordsView } from './components/RecordsView';
+import { RadarChart } from './components/RadarChart';
 
 import {
   Activity,
@@ -47,11 +48,9 @@ import {
   VolumeX,
   Monitor,
   Smartphone,
-  ShieldCheck,
   ArrowRight,
   RotateCcw,
   ShieldAlert,
-  Sparkles,
 } from 'lucide-react';
 
 type ViewState =
@@ -302,41 +301,87 @@ export default function App() {
         {/* HOME VIEW */}
         {view === 'home' && (
           <div className="home-wrap">
-            <section className="hero-panel panel">
-              <div className="hero-badge">
-                <Sparkles size={14} /> 7 大基礎與進階電競維度 · 0–100 常模雷達圖 · 內建防作弊
-              </div>
-              <h1 className="hero-title">
-                測出你的真實<span className="text-cyan">電競天賦上限</span>
-              </h1>
-              <p className="hero-desc">
-                不只是小遊戲！結合 4 項基礎操作（瞬時反應、甩槍與跟槍、爆發手速、鍵盤連招）與 3 項進階職業評估（多線小地圖視野、心跳紅屏殘局抗壓、四選一與黑猩猩記憶），生成專屬玩家稱號與完整歷史追蹤。
-              </p>
+            <section className="hero-split">
+              <div className="hero-panel panel">
+                <div>
+                  <div className="hero-kicker">
+                    APEX COMBINE · 7-AXIS BENCHMARK
+                  </div>
+                  <h1 className="hero-title">
+                    電競操作與認知天賦評測
+                  </h1>
+                  <p className="hero-desc">
+                    涵蓋 4 項基礎操作（瞬時反應、甩槍與跟槍、爆發手速、鍵盤連招）與 3 項進階評估（多線小地圖視野、心跳紅屏殘局抗壓、四選一與空間記憶）。原始數據依常模標準化至 0–100 分，並內建防搶跑與連點器偵測。
+                  </p>
 
-              <div className="hero-actions">
-                <button className="btn-primary btn-lg" onClick={startOfficialFlow}>
-                  <Play size={18} /> 開始完整 7 項正式測評
-                </button>
-                <button
-                  className="btn-secondary btn-lg"
-                  onClick={() => setView('practice_hub')}
-                >
-                  <Dumbbell size={18} /> 進入自由練習場
-                </button>
+                  <div className="hero-actions">
+                    <button
+                      className="btn-primary btn-lg"
+                      onClick={startOfficialFlow}
+                    >
+                      <Play size={16} /> 開始 7 項正式測評
+                    </button>
+                    <button
+                      className="btn-secondary btn-lg"
+                      onClick={() => setView('practice_hub')}
+                    >
+                      <Dumbbell size={16} /> 進入自由練習場
+                    </button>
+                  </div>
+                </div>
+
+                <div className="spec-strip">
+                  <div className="spec-cell">
+                    <span className="spec-label">常模基準</span>
+                    <span className="spec-val mono">
+                      {device === 'pc' ? 'PC 鍵鼠 (50=普通)' : '行動觸控 (50=普通)'}
+                    </span>
+                  </div>
+                  <div className="spec-cell">
+                    <span className="spec-label">防作弊校驗</span>
+                    <span className="spec-val">100ms 搶跑 · SD 腳本偵測</span>
+                  </div>
+                  <div className="spec-cell">
+                    <span className="spec-label">歷史紀錄</span>
+                    <span className="spec-val mono">
+                      {sessions.length} 次正式 · {practiceRecords.length} 次練習
+                    </span>
+                  </div>
+                </div>
               </div>
 
-              <div className="hero-features">
-                <div className="hf-item">
-                  <ShieldCheck size={16} className="text-green" />
-                  <span>防搶跑 (&lt;100ms) 與連點器標準差偵測</span>
+              <div className="hero-telemetry panel">
+                <div className="telemetry-head">
+                  <span className="telemetry-title">
+                    {sessions[0] ? 'LATEST PROFILE' : 'CALIBRATION RADAR'}
+                  </span>
+                  <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--accent)' }}>
+                    {sessions[0] ? `RANK ${sessions[0].rank} · ${sessions[0].totalScore}/100` : '尚未完成測評'}
+                  </span>
                 </div>
-                <div className="hf-item">
-                  <Monitor size={16} className="text-cyan" />
-                  <span>PC 鍵鼠 / 手機觸控分離常模計分</span>
-                </div>
-                <div className="hf-item">
-                  <History size={16} className="text-amber" />
-                  <span>自動保存歷次雷達報告與各維度 PB</span>
+
+                <RadarChart
+                  results={sessions[0]?.results ?? {}}
+                  size={275}
+                />
+
+                <div className="telemetry-foot">
+                  <span className="muted">
+                    {sessions[0]
+                      ? `上次稱號：${sessions[0].archetype.title}`
+                      : '完成 7 項測評即解鎖專屬稱號與雷達'}
+                  </span>
+                  {sessions[0] && (
+                    <button
+                      className="btn-ghost btn-sm"
+                      onClick={() => {
+                        setActiveReport(sessions[0]);
+                        setView('official_report');
+                      }}
+                    >
+                      檢視報告
+                    </button>
+                  )}
                 </div>
               </div>
             </section>
@@ -344,26 +389,21 @@ export default function App() {
             <section className="dim-section">
               <div className="section-head">
                 <div>
-                  <div className="section-eyebrow">BASIC MECHANICS (4 項)</div>
-                  <h2>基礎操作維度</h2>
+                  <div className="section-eyebrow">01 / BASIC MECHANICS</div>
+                  <h2>基礎操作維度（4 項）</h2>
                 </div>
-                <span className="muted">直覺硬實力：反射神經、準星控制、手速與連招</span>
+                <span className="muted" style={{ fontSize: '0.84rem' }}>
+                  反射神經、準星控制、手速爆發與鍵盤連招
+                </span>
               </div>
               <div className="dim-grid">
-                {DIMENSIONS.filter((d) => d.category === 'basic').map((d) => (
+                {DIMENSIONS.filter((d) => d.category === 'basic').map((d, idx) => (
                   <div key={d.id} className="dim-card">
                     <div className="dim-card-top">
-                      <span
-                        className="dim-pill mono"
-                        style={{
-                          color: d.color,
-                          borderColor: `${d.color}55`,
-                          background: `${d.color}14`,
-                        }}
-                      >
-                        {d.enName}
+                      <span className="dim-index">
+                        0{idx + 1} · {d.enName}
                       </span>
-                      <span className="muted mono" style={{ fontSize: '0.78rem' }}>
+                      <span className="muted mono" style={{ fontSize: '0.75rem' }}>
                         權重 {Math.round(d.weight * 100)}%
                       </span>
                     </div>
@@ -371,8 +411,8 @@ export default function App() {
                     <p className="muted">{d.shortDesc}</p>
                     <div className="dim-card-foot">
                       <div className="mono" style={{ fontSize: '0.8rem' }}>
-                        <span className="muted">最佳：</span>
-                        <strong style={{ color: d.color }}>
+                        <span className="muted">PB </span>
+                        <strong>
                           {bests[d.id].official ?? bests[d.id].practice ?? '--'}
                         </strong>
                       </div>
@@ -391,26 +431,21 @@ export default function App() {
             <section className="dim-section">
               <div className="section-head">
                 <div>
-                  <div className="section-eyebrow">ADVANCED COGNITION & CLUTCH (3 項)</div>
-                  <h2>進階認知與抗壓維度</h2>
+                  <div className="section-eyebrow">02 / ADVANCED COGNITION & CLUTCH</div>
+                  <h2>進階認知與抗壓維度（3 項）</h2>
                 </div>
-                <span className="muted">區分普通玩家與頂尖選手的核心大腦與大心臟</span>
+                <span className="muted" style={{ fontSize: '0.84rem' }}>
+                  多線資訊分配、高壓殘局留存率與瞬間記憶
+                </span>
               </div>
               <div className="dim-grid cols-3">
-                {DIMENSIONS.filter((d) => d.category === 'advanced').map((d) => (
+                {DIMENSIONS.filter((d) => d.category === 'advanced').map((d, idx) => (
                   <div key={d.id} className="dim-card">
                     <div className="dim-card-top">
-                      <span
-                        className="dim-pill mono"
-                        style={{
-                          color: d.color,
-                          borderColor: `${d.color}55`,
-                          background: `${d.color}14`,
-                        }}
-                      >
-                        {d.enName}
+                      <span className="dim-index">
+                        0{idx + 5} · {d.enName}
                       </span>
-                      <span className="muted mono" style={{ fontSize: '0.78rem' }}>
+                      <span className="muted mono" style={{ fontSize: '0.75rem' }}>
                         權重 {Math.round(d.weight * 100)}%
                       </span>
                     </div>
@@ -418,8 +453,8 @@ export default function App() {
                     <p className="muted">{d.shortDesc}</p>
                     <div className="dim-card-foot">
                       <div className="mono" style={{ fontSize: '0.8rem' }}>
-                        <span className="muted">最佳：</span>
-                        <strong style={{ color: d.color }}>
+                        <span className="muted">PB </span>
+                        <strong>
                           {bests[d.id].official ?? bests[d.id].practice ?? '--'}
                         </strong>
                       </div>

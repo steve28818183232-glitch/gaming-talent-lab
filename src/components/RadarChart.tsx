@@ -46,8 +46,8 @@ export const RadarChart: React.FC<RadarChartProps> = ({ results, size = 340 }) =
       >
         <defs>
           <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#00F0FF" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="#A855F7" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#FF4655" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#FF4655" stopOpacity="0.1" />
           </radialGradient>
         </defs>
 
@@ -104,8 +104,8 @@ export const RadarChart: React.FC<RadarChartProps> = ({ results, size = 340 }) =
         <polygon
           points={polygonPath}
           fill="url(#radarGlow)"
-          stroke="#00F0FF"
-          strokeWidth={2.5}
+          stroke="#FF4655"
+          strokeWidth={2}
           strokeLinejoin="round"
         />
 
@@ -117,9 +117,9 @@ export const RadarChart: React.FC<RadarChartProps> = ({ results, size = 340 }) =
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={4.5}
-                fill={p.dim.color}
-                stroke="#07090F"
+                r={3.8}
+                fill="#F4F5F7"
+                stroke="#FF4655"
                 strokeWidth={1.8}
               />
               <text
@@ -127,18 +127,18 @@ export const RadarChart: React.FC<RadarChartProps> = ({ results, size = 340 }) =
                 y={labelPt.y - 4}
                 textAnchor="middle"
                 fill="#E2E8F0"
-                fontSize="12"
-                fontWeight="700"
+                fontSize="11.5"
+                fontWeight="600"
                 fontFamily="Noto Sans TC, sans-serif"
               >
                 {p.dim.name}
               </text>
               <text
                 x={labelPt.x}
-                y={labelPt.y + 12}
+                y={labelPt.y + 11}
                 textAnchor="middle"
-                fill={p.dim.color}
-                fontSize="11"
+                fill="#8A919E"
+                fontSize="10.5"
                 fontWeight="700"
                 fontFamily="JetBrains Mono, monospace"
               >

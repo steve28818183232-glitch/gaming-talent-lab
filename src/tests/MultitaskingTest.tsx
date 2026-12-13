@@ -2,6 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { TestComponentProps } from '../types';
 import { scoreMultitasking } from '../engine/scoring';
 import { sound } from '../engine/sound';
+import {
+  drawTacticalCrosshair,
+  getCrosshairHex,
+  getSavedCrosshairColor,
+} from '../engine/crosshair';
 import { Radar, RotateCcw, BellRing } from 'lucide-react';
 
 type Phase = 'idle' | 'running' | 'finished';
@@ -256,6 +261,14 @@ export const MultitaskingTest: React.FC<TestComponentProps> = ({
       ctx.fillStyle = onTarget ? '#39FF14' : '#38BDF8';
       ctx.fill();
 
+      drawTacticalCrosshair(
+        ctx,
+        s.cursorX,
+        s.cursorY,
+        getCrosshairHex(getSavedCrosshairColor()),
+        false
+      );
+
       // Minimap ping lifecycle
       if (s.activePingAt === 0 && t >= s.nextPingAt && remain > 1.8) {
         s.activePingAt = t;
@@ -358,9 +371,13 @@ export const MultitaskingTest: React.FC<TestComponentProps> = ({
       <div className="canvas-stage">
         <canvas
           ref={canvasRef}
-          className="aim-canvas"
+          className={`aim-canvas ${phase === 'running' ? 'hide-os-cursor' : ''}`}
           onPointerMove={handlePointerMove}
           onPointerDown={handlePointerMove}
+          onPointerLeave={() => {
+            simRef.current.cursorX = -999;
+            simRef.current.cursorY = -999;
+          }}
         />
 
         {/* Corner Minimap */}

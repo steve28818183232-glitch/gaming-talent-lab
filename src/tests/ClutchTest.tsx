@@ -2,6 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { TestComponentProps } from '../types';
 import { scoreClutch } from '../engine/scoring';
 import { sound } from '../engine/sound';
+import {
+  drawTacticalCrosshair,
+  getCrosshairHex,
+  getSavedCrosshairColor,
+} from '../engine/crosshair';
 import { HeartPulse, RotateCcw, Shield } from 'lucide-react';
 
 type Phase = 'idle' | 'calm' | 'intermission' | 'pressure' | 'finished';
@@ -51,6 +56,8 @@ export const ClutchTest: React.FC<TestComponentProps> = ({
     hitRts: [] as number[],
     calmMetrics: null as RoundMetrics | null,
     lastBeatAt: 0,
+    cursorX: -999,
+    cursorY: -999,
   });
 
   useEffect(() => {
@@ -292,10 +299,26 @@ export const ClutchTest: React.FC<TestComponentProps> = ({
         }
       }
 
+      drawTacticalCrosshair(
+        ctx,
+        s.cursorX,
+        s.cursorY,
+        getCrosshairHex(getSavedCrosshairColor()),
+        false
+      );
+
       rafRef.current = requestAnimationFrame(tick);
     };
 
     rafRef.current = requestAnimationFrame(tick);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    simRef.current.cursorX = ((e.clientX - rect.left) / rect.width) * canvas.width;
+    simRef.current.cursorY = ((e.clientY - rect.top) / rect.height) * canvas.height;
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -409,8 +432,15 @@ export const ClutchTest: React.FC<TestComponentProps> = ({
       >
         <canvas
           ref={canvasRef}
-          className="aim-canvas"
+          className={`aim-canvas ${
+            phase === 'calm' || phase === 'pressure' ? 'hide-os-cursor' : ''
+          }`}
+          onPointerMove={handlePointerMove}
           onPointerDown={handlePointerDown}
+          onPointerLeave={() => {
+            simRef.current.cursorX = -999;
+            simRef.current.cursorY = -999;
+          }}
         />
 
         {phase === 'idle' && (
